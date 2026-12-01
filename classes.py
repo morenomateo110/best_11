@@ -206,7 +206,7 @@ class Optimizer:
         self.starting_lineup = {}
         self.selected_players = []
         self.missing_positions = {}
-        self.substitues = deque()
+        self.substitutes = deque()
 
     def generate_lineup(self):
         """
@@ -286,6 +286,7 @@ class Optimizer:
             for position in self.missing_positions:
                 print(f"{position.upper()}: "
                       f"{self.missing_positions[position]} needed")
+
     def calc_team_rating(self):
         """
         Calculate the team's overall rating based on the starting lineup.
@@ -300,79 +301,7 @@ class Optimizer:
 
         return total / 11
 
-    # ANALYZE TEAM
-    def analyze_team(self):
-        """
-        Analyze the team's performance based on the starting lineup.
-        """
-        if len(self.selected_players) == 0:
-            print("Generate a lineup first")
-            return None
-
-        position_ratings = {}
-
-        for position in self.starting_lineup:
-            players = self.starting_lineup[position]
-
-            if len(players) > 0:
-                total = 0
-
-                for player in players:
-                    total += player.overall
-
-                position_ratings[position] = total / len(players)
-
-        if len(position_ratings) == 0:
-            print("No positions available for analysis")
-            return None
-
-        strongest_position = None
-        weakest_position = None
-
-        for position in position_ratings:
-            if strongest_position is None:
-                strongest_position = position
-                weakest_position = position
-
-            else:
-                if position_ratings[position] > position_ratings[strongest_position]:
-                    strongest_position = position
-
-                elif (position_ratings[position] ==
-                      position_ratings[strongest_position] and
-                      position < strongest_position):
-                    strongest_position = position
-
-                if position_ratings[position] < position_ratings[weakest_position]:
-                    weakest_position = position
-
-                elif (position_ratings[position] ==
-                      position_ratings[weakest_position] and
-                      position < weakest_position):
-                    weakest_position = position
-
-        team_rating = self.calc_team_rating()
-
-        print("\nTEAM ANALYSIS")
-
-        if team_rating is None:
-            print("Team rating: Incomplete lineup")
-
-        else:
-            print(f"Team rating: {team_rating:.2f}")
-
-        print("\nPOSITION RATINGS")
-
-        for position in position_ratings:
-            print(f"{position.upper()}: "
-                  f"{position_ratings[position]:.2f}")
-
-        print(f"\nStrongest position: {strongest_position.upper()}")
-        print(f"Weakest position: {weakest_position.upper()}")
-
-        return position_ratings
-
-    # GENERATE SUBSTITUTE QUEUE
+    # Generate substitute queue
     def generate_substitutes(self):
         """
         Generate a queue of substitute players based on the team's roster and
@@ -410,7 +339,7 @@ class Optimizer:
         for player in self.substitutes:
             print(f"{player.name} - {player.overall:.2f}")
 
-    # REPLACE A STARTING PLAYER
+    # Replace a starting player
     def replace_player(self, position, player_name):
         """
         Replace a starting player with a substitute.
@@ -437,7 +366,7 @@ class Optimizer:
         queue_length = len(self.substitutes)
 
         # Find the highest-rated eligible substitute
-        for i in range(queue_length):
+        for _ in range(queue_length):
             candidate = self.substitutes.popleft()
 
             if position in candidate.positions and substitute is None:
@@ -461,7 +390,7 @@ class Optimizer:
 
         return True
 
-    # COMPARE FORMATIONS
+    # Compare formations
     def compare_formations(self):
         """
         Compare the team ratings for two different formations.
@@ -505,7 +434,7 @@ class Optimizer:
 
 
 
-# SAMPLE ROSTER
+# Sample roster
 team = Team()
 
 team.add_player(Player("Alisson", ["gk"], 50, 70, 60, 75, 65, 91))
@@ -539,7 +468,7 @@ team.add_player(Player("Kane", ["st"], 95, 90, 55, 75, 88))
 
 print("Sample roster loaded:", len(team.roster), "players")
 
-# INITIALIZE FORMATION AND OPTIMIZER
+# Initializing formation and optimizer for teaching team
 formation = Formation()
 optimizer = Optimizer(team, formation)
 
@@ -555,14 +484,13 @@ while True:
     print("5. Display roster")
     print("6. Generate starting 11")
     print("7. Player rankings")
-    print("8. Team analysis")
-    print("9. Compare formations")
-    print("10. Replace starting player")
+    print("8. Compare formations")
+    print("9. Replace starting player")
     print("0. Exit")
 
     choice = input("\nSelect an option: ").strip()
 
-    # ADD PLAYER
+    # Add a player to the roster
     if choice == "1":
         name = input("Player name: ")
 
@@ -587,7 +515,7 @@ while True:
         team.add_player(player)
         print("Player added successfully")
 
-    # REMOVE PLAYER
+    # Remove an existing player
     elif choice == "2":
         name = input("Enter player name: ")
 
@@ -596,7 +524,7 @@ while True:
         else:
             print("Player not found")
 
-    # EDIT PLAYER
+    # Edit an existing player's stats
     elif choice == "3":
         name = input("Enter player name: ")
         player = team.search_player(name)
@@ -625,7 +553,7 @@ while True:
 
             print("Player updated successfully")
 
-    # SEARCH PLAYER
+    # Search for a player
     elif choice == "4":
         name = input("Enter player name: ")
         player = team.search_player(name)
@@ -635,13 +563,13 @@ while True:
         else:
             player.display_player()
 
-    # DISPLAY ROSTER
+    # Display roster
     elif choice == "5":
         print("Option 5 selected")
         print("Roster Size:", len(team.roster))
         team.display_roster()
 
-    # GENERATE STARTING 11
+    # Generate starting 11
     elif choice == "6":
         selected_formation = input(
             "Choose formation (4-3-3 or 4-4-2): "
@@ -660,28 +588,24 @@ while True:
         else:
             print("Invalid formation")
 
-    # PLAYER RANKINGS
+    # Player rankings
     elif choice == "7":
         team.sort_players()
         print("\nPLAYER RANKINGS")
         team.display_roster()
 
-    # TEAM ANALYSIS
+    # Compare formations to see which one is higher
     elif choice == "8":
-        optimizer.analyze_team()
-
-    # COMPARE FORMATIONS
-    elif choice == "9":
         optimizer.compare_formations()
 
-    # REPLACE STARTING PLAYER
-    elif choice == "10":
+    # Replace starting player
+    elif choice == "9":
         position = input("Enter position: ").lower()
         name = input("Enter starting player to replace: ")
 
         optimizer.replace_player(position, name)
 
-    # EXIT
+    # Exit the while loop and terminate the program
     elif choice == "0":
         print("Thank you for using Best Starting 11 Optimizer!")
         break
